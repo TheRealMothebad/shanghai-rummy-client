@@ -108,7 +108,7 @@ export function init_drag(layer, game) {
   //the grabbed card follows the pointer, the rest of a group trail behind it in a little fan
   function place(d, x, y) {
     const first = d.origins[d.grab.i];
-    const tilt = Math.max(-4, Math.min(4, d.vx * 0.35));
+    const tilt = Math.max(-1.5, Math.min(1.5, d.vx * 0.18));
     d.clones.forEach((clone, i) => {
       const o = d.origins[i];
       const step = (i - d.grab.i) * Math.min(22, first.width * 0.35);
@@ -152,7 +152,14 @@ export function init_drag(layer, game) {
   function finish(d, e) {
     const point = { x: e.clientX, y: e.clientY };
     const target = target_at(point);
-    const r = target ? game.drop(target, point, d) : { ok: false, why: "" };
+    let r;
+    try {
+      r = target ? game.drop(target, point, d) : { ok: false, why: "" };
+    } catch (err) {
+      //whatever went wrong, don't leave a lifted card and a half-finished drag behind
+      console.error("drop failed", err);
+      r = { ok: false, why: "" };
+    }
     cleanup(d);
     if (!r.ok) {
       spring_back(d, r.why);

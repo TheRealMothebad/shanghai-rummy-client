@@ -5,7 +5,7 @@ const params = new URLSearchParams(location.search);
 const host = location.hostname || "localhost";
 const local = host === "localhost" || host === "127.0.0.1" || location.protocol === "file:";
 
-export const API_URL = (params.get("server") || (local ? `http://${host}:8080` : "https://shanghi-api.umbriac.com")).replace(/\/$/, "");
+export const API_URL = (params.get("server") || (local ? `http://${host}:8080` : "https://shanghai-api.umbriac.com")).replace(/\/$/, "");
 export const WS_URL = API_URL.replace(/^http/, "ws") + "/game";
 
 //keep ?server= when moving between pages

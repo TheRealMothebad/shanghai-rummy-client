@@ -2,8 +2,8 @@
 
 The browser UI for our family's version of Shanghai Rummy, a rummy game for 2 to 10 players over ten
 rounds. This repository is published with GitHub Pages at
-[shanghi.umbriac.com](https://shanghi.umbriac.com), and talks to the game server at
-`shanghi-api.umbriac.com`.
+[shanghai.umbriac.com](https://shanghai.umbriac.com), and talks to the game server at
+`shanghai-api.umbriac.com`.
 
 It holds the contents of the `client/` directory of the main project, which also contains the server,
 the shared game rules and the full written rules of the game.
@@ -14,7 +14,7 @@ Every player is dealt eleven cards each round, and each of the ten rounds sets a
 lay down to go down: two sets of three in round one, a set and a run in round two, and on up to three
 runs of five in round ten. Jokers and twos are wild. On your turn you draw, lay down your contract or
 lay cards off onto any meld on the table, and discard. If you aren't up you may buy the discard
-instead, three times a round, at the cost of an extra card from the stock. A round ends the moment
+instead, three times a round, at the cost of an extra card from the deck. A round ends the moment
 someone runs out of cards, everyone else scores the cards left in their hand, and the lowest total
 after the tenth round wins.
 

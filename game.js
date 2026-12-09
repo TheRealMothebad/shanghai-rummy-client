@@ -285,6 +285,9 @@ function settle_pending(ev) {
       const i = Math.min(pending_draw.index, order.length);
       order = order.filter(c => c !== ev.card);
       order.splice(i, 0, ev.card);
+      //dropped on a contract slot, not the fan: stage it there (it keeps its place in the hand order
+      //too, so it goes back to a sensible spot if you take it out again)
+      if (pending_draw.slot !== null) slots[pending_draw.slot]?.cards.push(ev.card);
       pending_draw.clone.dataset.card = ev.card;
       pending_draw.clone.classList.add("settling");
       pending.set(ev.card, pending_draw.clone);
@@ -314,6 +317,7 @@ function hints_for(ev, mine) {
   const fan = (seat) => seat === you
     ? card_rect_in($("hand"), hand_width())
     : card_rect_in(document.querySelector(`[data-fan="${seat}"]`), 30);
+  const in_discard = (el) => !!el.closest("#center .discard");
   const h = { exits: null, origin: null, flip: null, delay: null, ms: 340 };
   switch (ev.type) {
     case "deal":
@@ -324,9 +328,10 @@ function hints_for(ev, mine) {
       break;
     case "draw":
     case "bought":
-      //new cards come from the stock (turning face up if they're yours)
-      h.origin = () => stock();
-      h.flip = (el) => !el.classList.contains("down");
+      //new cards come from the deck (turning face up if they're yours). the exception is the card the
+      //taken discard uncovers: it was lying there face up all along, so it stays where it is
+      h.origin = (el) => in_discard(el) ? el.getBoundingClientRect() : stock();
+      h.flip = (el) => !el.classList.contains("down") && !in_discard(el);
       //a card someone else took goes to their hand
       if (ev.seat !== you) h.exits = { to: fan(ev.seat) };
       h.ms = 420;
@@ -597,13 +602,20 @@ function size_board(board) {
   board.classList.toggle("narrow", narrow);
   board.classList.toggle("ring", !narrow);
   board.classList.toggle("crowded", n >= 6);
+  //with one or two opponents there is room to give them much bigger cards, and their pods need the
+  //width to match
+  const few = !narrow && n <= 3;
+  board.classList.toggle("few", few);
   const unit = Math.min(w / 14, h / 9.5);
   const hand = narrow ? Math.max(54, Math.min(68, w / 7)) : Math.max(60, Math.min(104, Math.min(w / 13, h / 8)));
-  const opp = narrow ? 26 : Math.max(24, Math.min(40, unit * (n <= 4 ? 0.55 : n <= 7 ? 0.46 : 0.4)));
+  const mine = Math.max(32, hand * 0.55);
+  //how big an opponent's melds may get: never bigger than your own
+  const [cap, share] = n <= 3 ? [72, 0.95] : n === 4 ? [52, 0.62] : n <= 7 ? [40, 0.46] : [40, 0.4];
+  const opp = narrow ? 26 : Math.max(24, Math.min(cap, mine, unit * share));
   board.style.setProperty("--w-hand", hand + "px");
-  board.style.setProperty("--w-mine", Math.max(32, hand * 0.55) + "px");
+  board.style.setProperty("--w-mine", mine + "px");
   board.style.setProperty("--w-opp", opp + "px");
-  board.style.setProperty("--w-fan", Math.max(18, opp * 0.66) + "px");
+  board.style.setProperty("--w-fan", Math.max(18, opp * (few ? 0.5 : 0.66)) + "px");
   board.style.setProperty("--w-pile", Math.max(46, Math.min(76, unit * 0.95)) + "px");
 }
 
@@ -639,9 +651,10 @@ function render_board(hints) {
   }
 }
 
+//how many buys this player has left, labelled so the dots mean something
 function pips(p) {
   const total = shown.s.settings.buys_per_round;
-  return `<span class="pips" title="${p.buys_left} buys left">${"●".repeat(p.buys_left)}${"○".repeat(Math.max(0, total - p.buys_left))}</span>`;
+  return `<span class="pips" title="${p.buys_left} of ${total} buys left"><span class="pips-label">buys</span>${"●".repeat(p.buys_left)}${"○".repeat(Math.max(0, total - p.buys_left))}</span>`;
 }
 
 function pods_html() {
@@ -811,16 +824,17 @@ function slots_html() {
       <div class="slot-why">${esc(why)}</div>
     </div>`;
   });
+  const any = slots.some(sl => sl.cards.length);
   const filled = slots.every(sl => sl.cards.length);
-  let go;
+  let go = "";
   if (live_ok && filled && why_not === null) {
     go = `<button type="button" class="btn gold" data-action="down">Go down</button>`;
-  } else if (!slots.some(sl => sl.cards.length) || !live_ok || !why_not) {
-    return html + `</div>`;
-  } else {
+  } else if (any && live_ok && why_not) {
     go = `<span class="hint">${esc(why_not)}</span>`;
   }
-  return html + `<div class="slot-go">${go}</div></div>`;
+  //whatever else is going on, anything you've staged can be sent back to your hand
+  if (any) go += `<button type="button" class="btn small" data-action="clear-slots">Clear</button>`;
+  return html + (go ? `<div class="slot-go">${go}</div>` : "") + `</div>`;
 }
 
 //opponents sit on an arc over the top of the table, in turn order from your left round to your right
@@ -839,17 +853,18 @@ function place_pods() {
   const pw = Math.max(...pods.map(p => p.offsetWidth));
   const ph = Math.max(...pods.map(p => p.offsetHeight));
   const cx = W / 2;
-  const cy = Math.max(ph, H * 0.66);
+  //the arc sits lower when there are few pods, so they use the space instead of leaving it empty
+  const cy = Math.max(ph, H * (k <= 3 ? 0.8 : 0.66));
   const rx = Math.max(0, W / 2 - pw / 2 - 6);
   const ry = Math.max(0, cy - ph / 2 - 2);
   //how far below the horizontal the first and last seats go
   const dip = k >= 7 ? 0.3 : k >= 5 ? 0.15 : k >= 3 ? 0 : k === 2 ? -0.55 : 0;
   const a0 = Math.PI + dip;
   const a1 = -dip;
-  //the piles sit in the middle of the arc
+  //the piles sit at the bottom of the arc, close to your own melds: space above them is dead space
   const piles = {
     x: cx - center.offsetWidth / 2,
-    y: Math.min(H - center.offsetHeight, cy - center.offsetHeight * 0.35),
+    y: Math.max(0, H - center.offsetHeight - 2),
     w: center.offsetWidth,
     h: center.offsetHeight,
   };
@@ -1045,15 +1060,24 @@ function render_log() {
 // Dragging and clicking
 // =====================================================================
 
-//can these cards go on this target? (point is the pointer, for which end of a run)
+//can these cards go on this target? (point is the pointer, for which end of a run).
+//`el` in the answer is the target the answer is really about: a drop on a wild inside a run can turn
+//out to be a layoff on the run it sits in, and act() needs that element, not the card
 function accept(el, d, point) {
+  const r = accept_on(el, d, point);
+  r.el ??= el;
+  return r;
+}
+
+function accept_on(el, d, point) {
   const kind = el.dataset.drop;
   const cards = d.cards;
   const one = cards.length === 1 ? cards[0] : null;
   const live = game;
   if (!live.in_round()) return { ok: kind === "hand" && d.kind === "hand", action: "arrange" };
   if (d.kind === "stock" || d.kind === "discard") {
-    if (kind !== "hand") return { ok: false };
+    //a card off a pile can go straight into a contract slot instead of your hand
+    if (kind !== "hand" && !(kind === "slot" && !live.players[you].is_down)) return { ok: false };
     const now = d.kind === "stock" && live.s.buy ? live.s.buy.opened_at + (performance.now() - buy_opened) : 0;
     const why = live.check_draw(you, d.kind, now);
     return why ? { ok: false, why } : { ok: true, action: "draw" };
@@ -1145,7 +1169,7 @@ const drag_game = {
   drop(target, point, d) {
     const r = accept(target, d, point);
     if (!r.ok) return { ok: false, why: r.why };
-    return act(r, target, point, d);
+    return act(r, r.el, point, d);
   },
   kept(clones, d) {
     if (d.kind === "stock" || d.kind === "discard") {
@@ -1198,8 +1222,18 @@ function act(r, target, point, d) {
     }
     case "draw": {
       const index = hand_index_at(point, []);
+      const slot = target.dataset.drop === "slot" ? +target.dataset.slot : null;
       if (!send({ a: "draw", from: d.kind })) return { ok: false };
-      pending_draw = { index, clone: null };
+      pending_draw = { index, slot, clone: null };
+      //wait where it will sit in the slot: after the cards already there, or in the middle of an
+      //empty slot
+      if (slot !== null) {
+        const w = css_px("--w-mine", 40);
+        const last = target.querySelector(".meld-cards .card:last-child");
+        if (!last) return { ok: true, keep: card_rect_in(target, w) };
+        const r = last.getBoundingClientRect();
+        return { ok: true, keep: new DOMRect(r.left + r.width * 0.55, r.top, r.width, r.width * 1.4) };
+      }
       //wait in the spot the card will take in the fan
       const hand = $("hand");
       const n = hand.children.length + 1;
@@ -1273,7 +1307,7 @@ function on_click(el, e) {
       show_flash(r.why ?? "");
       return;
     }
-    act(r, target, point, d);
+    act(r, r.el, point, d);
     selected = [];
     render();
     return;
@@ -1298,6 +1332,10 @@ function do_action(action, data = {}) {
     case "skip": send({ a: "skip" }); break;
     case "easy": send({ a: "easy" }); break;
     case "down": send({ a: "down", melds: slot_specs() }); break;
+    case "clear-slots":
+      for (const s of slots) s.cards = [];
+      render();
+      break;
     case "sort":
       order = sort_cards(order, data.by);
       selected = [];

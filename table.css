@@ -19,6 +19,12 @@ small { color: var(--ink-dim); font-weight: 400; }
 .badge.bad { color: var(--bad); }
 .badge.gold { color: var(--gold); }
 .pips { color: var(--gold); letter-spacing: 1px; font-size: 0.75rem; white-space: nowrap; }
+.pips-label {
+  margin-right: 4px; font-size: 0.86em; font-weight: 800; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--ink-dim);
+}
+/* at 6+ players there isn't room for it in the pod heads */
+.crowded .pod .pips-label { display: none; }
 .score { font-weight: 800; font-variant-numeric: tabular-nums; }
 .gain { color: var(--gold); font-weight: 900; }
 
@@ -165,6 +171,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
   transition: border-color 0.3s, box-shadow 0.3s;
 }
 .crowded .pod { max-width: min(230px, 30vw); }
+#board.few .pod { max-width: min(620px, 62vw); }
 .pod.active { border-color: var(--gold); box-shadow: 0 0 16px rgba(201, 170, 95, 0.35); }
 .pod.offline { opacity: 0.6; }
 .pod-head { display: flex; align-items: center; gap: 5px; font-size: 0.85rem; white-space: nowrap; }
@@ -330,8 +337,8 @@ body.dragging #hand .card:hover:not(.sel) { translate: 0 0; }
 .slot .meld-cards { flex: 1; padding-bottom: 12px; }
 .slot:has(.slot-note) .meld-cards { display: none; }
 .slot-why { font-size: 0.7rem; color: var(--bad); max-width: 16em; }
-.slot-go { display: flex; align-items: center; padding: 0 6px; }
-.slot-go .btn { animation: pulse 1.6s ease-in-out infinite; }
+.slot-go { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; padding: 0 6px; }
+.slot-go .btn.gold { animation: pulse 1.6s ease-in-out infinite; }
 @keyframes pulse { 50% { filter: brightness(1.15); transform: translateY(-1px); } }
 
 /* ---------- results, scores, log ---------- */

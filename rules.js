@@ -800,7 +800,7 @@ var Game = class {
     if (from === "discard") {
       if (this.s.discard.length === 0) return "The discard pile is empty.";
       if (this.s.discard_face_down) return "That card is face down.";
-      if (this.s.players[seat].is_down) return "Once you've gone down you can only draw from the stock.";
+      if (this.s.players[seat].is_down) return "Once you've gone down you can only draw from the deck.";
       return null;
     }
     const wait = this.grace_left(now);
@@ -1159,13 +1159,13 @@ function describe_event(ev, game, you = null) {
     case "deal":
       return `Round ${game.round()} (${game.contract_text()}): ${name(game.s.active)} goes first, ${card(ev.discard)} turned up.`;
     case "draw":
-      return ev.from === "discard" ? `${name(ev.seat)} took the ${card(ev.card)}.` : `${name(ev.seat)} drew ${ev.card ? "the " + card(ev.card) : "from the stock"}.`;
+      return ev.from === "discard" ? `${name(ev.seat)} took the ${card(ev.card)}.` : `${name(ev.seat)} drew ${ev.card ? "the " + card(ev.card) : "from the deck"}.`;
     case "buy":
       return `${name(ev.seat)} wants to buy it.`;
     case "unbuy":
       return `${name(ev.seat)} changed ${their(ev.seat)} mind about buying.`;
     case "bought":
-      return `${name(ev.seat)} bought the ${card(ev.card)}${ev.penalty ? ` (and drew the ${card(ev.penalty)})` : ev.has_penalty ? " and a card from the stock" : ""}.`;
+      return `${name(ev.seat)} bought the ${card(ev.card)}${ev.penalty ? ` (and drew the ${card(ev.penalty)})` : ev.has_penalty ? " and a card from the deck" : ""}.`;
     case "down":
       return `${name(ev.seat)} went down!`;
     case "layoff": {
@@ -1178,9 +1178,9 @@ function describe_event(ev, game, you = null) {
     case "discard":
       return `${name(ev.seat)} discarded ${game.s.discard_face_down && game.discard_top() === ev.card ? `${their(ev.seat)} last card` : "the " + card(ev.card)}.`;
     case "reshuffle":
-      return `The discard pile was shuffled into the stock (${ev.count} cards).`;
+      return `The discard pile was shuffled into the deck (${ev.count} cards).`;
     case "round_over":
-      return ev.winner === null ? "The round is over: the stock ran out." : `${name(ev.winner)} went out!`;
+      return ev.winner === null ? "The round is over: the deck ran out." : `${name(ev.winner)} went out!`;
     case "ready":
       return `${name(ev.seat)} is ready for the next round.`;
     case "easy":
@@ -1209,7 +1209,7 @@ function status_text(game, you) {
   }
   const top = game.discard_top();
   if (s.phase === "draw") {
-    return top && game.check_draw(you, "discard", 0) === null ? `Your turn: draw from the stock or take the ${card_name(top)}.` : "Your turn: draw from the stock.";
+    return top && game.check_draw(you, "discard", 0) === null ? `Your turn: draw from the deck or take the ${card_name(top)}.` : "Your turn: draw from the deck.";
   }
   const me = s.players[you];
   return me.is_down ? "Lay off what you can, then discard." : `Go down with ${game.contract_text()} if you can, then discard.`;
