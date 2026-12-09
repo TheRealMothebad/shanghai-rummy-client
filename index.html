@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Shanghai Rummy</title>
+  <!-- base.css provides the shared colours, base styles and buttons, lobby.css lays out this page -->
+  <link rel="stylesheet" type="text/css" href="base.css" />
+  <link rel="stylesheet" type="text/css" href="lobby.css" />
+</head>
+
+<body>
+  <!-- starts as "stage-name" (just the username prompt), becomes "stage-browse" once a name is chosen -->
+  <main id="lobby-page" class="stage-name">
+
+    <!-- the username prompt. it glides to the top and stays there as the "playing as" header -->
+    <section id="name-card">
+      <h1 id="game-title">Shanghai Rummy</h1>
+      <form id="name-form" autocomplete="off">
+        <label for="username" id="name-label">Choose a username</label>
+        <div class="name-row">
+          <input type="text" id="username" maxlength="25" spellcheck="false" autocapitalize="off" placeholder="Your name">
+          <button type="submit" class="btn primary" id="name-submit">Continue</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="browser" hidden>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Open lobbies</h2>
+          <span id="live-status"></span>
+        </div>
+        <div id="game-list-container">
+          <!-- lobby list will be populated here -->
+        </div>
+      </div>
+
+      <form class="panel" id="create-form" autocomplete="off">
+        <div class="panel-head">
+          <h2>Start your own</h2>
+        </div>
+        <div class="create-row">
+          <input type="text" id="new_lobby_name" maxlength="25" placeholder="Lobby name">
+          <button type="submit" class="btn primary">Create lobby</button>
+        </div>
+      </form>
+
+      <p id="errors" role="alert"></p>
+
+      <p class="practice"><a id="practice" href="game.html?demo">Practice against bots</a></p>
+    </section>
+  </main>
+
+  <script type="module" src="index.js"></script>
+</body>
+</html>

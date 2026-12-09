@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Shanghai Rummy</title>
+  <link rel="stylesheet" type="text/css" href="base.css" />
+  <link rel="stylesheet" type="text/css" href="table.css" />
+</head>
+
+<body>
+  <div id="conn-status" hidden></div>
+
+  <!-- before the game starts -->
+  <main id="waiting" hidden>
+    <section class="box">
+      <h2 id="room-name">Connecting...</h2>
+      <p id="waiting-status"></p>
+      <h3>Players</h3>
+      <ul id="player-list"></ul>
+      <button type="button" class="btn gold" data-action="start" id="start-button" hidden>Start game</button>
+
+      <h3>Your settings <small>only on this screen</small></h3>
+      <div class="setting">
+        <span>Animation speed</span>
+        <div class="segmented" id="my-speed" role="radiogroup">
+          <button type="button" role="radio" data-value="0.7">Relaxed</button>
+          <button type="button" role="radio" data-value="1">Normal</button>
+          <button type="button" role="radio" data-value="1.6">Fast</button>
+          <button type="button" role="radio" data-value="3">Very fast</button>
+        </div>
+      </div>
+      <label class="setting">
+        <span>Keyboard shortcuts <small>S stock, D discard, B buy</small></span>
+        <input type="checkbox" id="my-shortcuts">
+      </label>
+    </section>
+    <section class="box" id="settings">
+      <h3>Game settings <small id="settings-note"></small></h3>
+      <label class="setting">Buys per round <select id="set-buys"></select></label>
+      <label class="setting">Buy grace period <select id="set-grace"></select></label>
+      <label class="setting">Decks <select id="set-decks"></select></label>
+      <label class="setting">Wild swaps <input type="checkbox" id="set-swaps"></label>
+      <label class="setting">Must discard to go out <input type="checkbox" id="set-discard"></label>
+      <h3>Rounds</h3>
+      <div id="set-rounds"></div>
+    </section>
+  </main>
+
+  <!-- the game -->
+  <main id="table" hidden>
+    <header id="topbar">
+      <div id="round-chip"></div>
+      <div id="banner">
+        <div id="banner-main"></div>
+        <div id="banner-sub"></div>
+      </div>
+      <button type="button" class="btn small" data-action="toggle-scores">Scores</button>
+      <button type="button" class="btn small" data-action="toggle-log">Log</button>
+    </header>
+
+    <!-- opponents around the top, the piles in the middle, you at the bottom (built by game.js) -->
+    <div id="board"></div>
+
+    <aside id="scores" class="panel" hidden></aside>
+    <aside id="log" class="panel" hidden></aside>
+    <section id="results" hidden></section>
+  </main>
+
+  <!-- cards being dragged or flying between places live in this layer -->
+  <div id="fx"></div>
+
+  <script type="module" src="game.js"></script>
+</body>
+</html>
